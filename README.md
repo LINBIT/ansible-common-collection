@@ -68,14 +68,13 @@ See [using Ansible collections](https://docs.ansible.com/ansible/latest/collecti
 
 ## Licensing
 
-This collection is primarily licensed and distributed as a whole under the MIT License. See [LICENSE](LICENSE) for the full text.
+This collection is primarily licensed and distributed as a whole under the MIT License.
+See [LICENSE](LICENSE) for the full text.
 
-The following files are licensed under the [GNU General Public License v3.0 or later](https://www.gnu.org/licenses/gpl-3.0.txt), as required by the Ansible community package inclusion rules:
+The files in the following directories use the GNU General Public License v3.0 or later, as the Ansible community package inclusion rules require.
+See [LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt) for the full text.
 
-- [`plugins/filter/is_pve.py`](plugins/filter/is_pve.py)
-- [`plugins/filter/in_network.py`](plugins/filter/in_network.py)
-- [`plugins/filter/is_uek.py`](plugins/filter/is_uek.py)
-- [`plugins/filter/dkms_kernel_headers.py`](plugins/filter/dkms_kernel_headers.py)
+- [`plugins/filter/`](plugins/filter/)
 
 ## Authors
 
