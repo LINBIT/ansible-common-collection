@@ -28,18 +28,39 @@
   run_once: true  # noqa: run-once[task]
   no_log: true
 
-- name: Prompt for DRBD Proxy license install
+- name: Prompt for LINBIT contract ID
   ansible.builtin.pause:
-    prompt: "Install DRBD Proxy license? [y/N]"
-  when: _linbit_username_prompt is not skipped
-  register: _customer_repo_proxy_prompt
+    prompt: "Enter LINBIT contract ID (linbit_contract_id), optional, press Enter to use the newest active contract"
+  when:
+    - _linbit_username_prompt is not skipped or _linbit_password_prompt is not skipped
+    - linbit_contract_id is not defined or linbit_contract_id | string | length == 0
+  register: _linbit_contract_id_prompt
   run_once: true  # noqa: run-once[task]
 
-- name: Set customer_repo_install_proxy_license from prompt
+- name: Set linbit_contract_id from prompt
   ansible.builtin.set_fact:
-    customer_repo_install_proxy_license: "{{ _customer_repo_proxy_prompt.user_input | lower in ['y', 'yes'] }}"
-  when: _customer_repo_proxy_prompt is not skipped
+    linbit_contract_id: "{{ _linbit_contract_id_prompt.user_input }}"
+  when:
+    - _linbit_contract_id_prompt is not skipped
+    - _linbit_contract_id_prompt.user_input | length > 0
+    - linbit_contract_id is not defined or linbit_contract_id | string | length == 0
+
+- name: Prompt for LINBIT cluster ID
+  ansible.builtin.pause:
+    prompt: "Enter LINBIT cluster ID (linbit_cluster_id), optional, press Enter to pick one automatically"
+  when:
+    - _linbit_username_prompt is not skipped or _linbit_password_prompt is not skipped
+    - linbit_cluster_id is not defined or linbit_cluster_id | string | length == 0
+  register: _linbit_cluster_id_prompt
   run_once: true  # noqa: run-once[task]
+
+- name: Set linbit_cluster_id from prompt
+  ansible.builtin.set_fact:
+    linbit_cluster_id: "{{ _linbit_cluster_id_prompt.user_input }}"
+  when:
+    - _linbit_cluster_id_prompt is not skipped
+    - _linbit_cluster_id_prompt.user_input | length > 0
+    - linbit_cluster_id is not defined or linbit_cluster_id | string | length == 0
 
 - name: Build LINBIT distribution string  # noqa: jinja[invalid]
   ansible.builtin.set_fact:

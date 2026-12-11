@@ -11,6 +11,9 @@ description:
     for a node already registered with M(linbit.common.linbit_register_node).
   - Reads node identity (nodehash, cluster_id, contract_id, hostname) from
     C(/var/lib/drbd-support/registration.json) written by registration.
+  - DRBD Proxy licenses are associated with clusters, not individual nodes. The module fetches
+    the license of the cluster the node is registered in.
+  - If the cluster has no DRBD Proxy license, the module saves no DRBD Proxy license.
   - Writes the decoded license to the configured destination path.
   - Idempotent - skips the API call when the destination license file
     already exists, unless O(force) is true.
@@ -68,6 +71,7 @@ from urllib.error import HTTPError, URLError
 
 
 REGISTRATION_FILE = '/var/lib/drbd-support/registration.json'
+NO_LICENSE_ERROR_CODE = 1102
 EXCLUDE_PREFIXES = ('vir', 'vnet', 'bond')
 
 
@@ -205,6 +209,13 @@ def main():
             msg='Proxy license API request failed: POST %s: %s' % (url, str(e)))
 
     if 'error' in result:
+        error = result['error']
+        if isinstance(error, dict) and error.get('code') == NO_LICENSE_ERROR_CODE:
+            module.exit_json(
+                changed=False,
+                license_path=dest,
+                msg='The cluster of this node has no DRBD Proxy license',
+            )
         module.fail_json(
             msg='Proxy license API returned error: %s' % json.dumps(result['error']))
 

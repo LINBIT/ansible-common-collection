@@ -18,25 +18,43 @@ LINBIT customer portal credentials must be provided as Ansible variables (for ex
 |---|---|---|
 | `linbit_username` | yes | LINBIT portal username |
 | `linbit_password` | yes | LINBIT portal password |
-| `linbit_contract_id` | no | Contract ID, found automatically from the newest (highest ID) active contract on the account |
-| `linbit_cluster_id` | no | Cluster ID, found automatically from existing registration or the most recent cluster, or a new cluster is created |
+| `linbit_contract_id` | no | Contract ID; when it is unset, the role uses the newest (highest ID) active contract on the account; look up your contract IDs at [my.linbit.com](https://my.linbit.com/contracts) |
+| `linbit_cluster_id` | no | Cluster ID; when it is unset, the role uses the cluster the node is already registered in, then the most recent cluster, then a new cluster when none exists; look up your cluster IDs at [my.linbit.com](https://my.linbit.com/contracts) (see [Clusters and DRBD Proxy licenses](#clusters-and-drbd-proxy-licenses)) |
 
 If `linbit_username` or `linbit_password` is undefined or empty, the role prompts for it interactively at runtime.
+It then also prompts for `linbit_contract_id` and `linbit_cluster_id` when they are not set, and an empty answer keeps the automatic choice.
 Prompts run once regardless of how many hosts are in the play.
 The password prompt is suppressed from Ansible output (`no_log: true`).
+
+### Clusters and DRBD Proxy licenses
+
+Without `linbit_cluster_id`, a node joins the cluster the portal already has it in, or else the most recent cluster on the contract, or a new cluster when none exists.
+The portal associates each node with its cluster by the node's hostname and MAC addresses.
+Setting `linbit_cluster_id`, even with `customer_repo_force_register: true`, does not move a node the portal has already registered.
+To move a node, remove it from its cluster at [my.linbit.com](https://my.linbit.com/contracts), then run the role again with `customer_repo_force_register: true`.
+
+DRBD Proxy licenses are associated with clusters, not individual nodes.
+The role fetches the DRBD Proxy license of each node's cluster after registration, as `linbit-manage-node.py` does.
+If the cluster has no DRBD Proxy license, the role saves no DRBD Proxy license.
+Set `customer_repo_install_proxy_license: false` to skip the fetch.
+
+> [!TIP]
+> Set `linbit_cluster_id`, especially when you use DRBD Proxy.
+> Without it, a new node can join a cluster that has no DRBD Proxy license.
+> Find your cluster IDs, and which clusters have a DRBD Proxy license, at [my.linbit.com](https://my.linbit.com/contracts).
 
 ## Role variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `customer_repo_force_register` | `false` | Register the node again even if it is already registered |
+| `customer_repo_force_register` | `false` | Register the node again even if it is already registered, and fetch its DRBD Proxy license again |
 | `customer_repo_el_minor` | `false` | Pin Enterprise Linux repo URLs to the specific minor version (for example `9.3`) rather than the major stream |
 | `customer_repo_includes` | `[]` | List of glob patterns; only repos matching at least one pattern are enabled, empty list enables all repos |
 | `customer_repo_default_excludes` | `['drbd-8*', 'drbd-9.0*', 'drbd-proxy-3*']` | Default repo exclusion patterns shipped by the collection; override to `[]` to disable |
 | `customer_repo_user_excludes` | `[]` | User-defined repo exclusion patterns, merged with `customer_repo_default_excludes` |
 | `customer_repo_staging` | `false` | Also write a supplemental staging repo file alongside the production repository file (see [Staging repositories](#staging-repositories)) |
 | `customer_repo_staging_repos` | `['drbd-9']` | Anchored glob patterns selecting which repos go in the staging file |
-| `customer_repo_install_proxy_license` | `false` | Fetch the DRBD Proxy license using the `linbit.common.linbit_proxy_license` module; requires `linbit_cluster_id` or `drbd_proxy_license`, otherwise skipped silently (interactive runs prompt y/N when unset) |
+| `customer_repo_install_proxy_license` | `true` | Fetch the DRBD Proxy license of the node's cluster with the `linbit.common.linbit_proxy_license` module, or write `drbd_proxy_license` when set (see [Clusters and DRBD Proxy licenses](#clusters-and-drbd-proxy-licenses)) |
 | `customer_repo_proxy_license_path` | `/etc/drbd-proxy.license` | Destination path for the fetched DRBD Proxy license file |
 
 ### Staging repositories

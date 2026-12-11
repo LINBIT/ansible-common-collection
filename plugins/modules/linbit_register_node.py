@@ -24,13 +24,21 @@ options:
     description:
       - LINBIT contract ID.
       - If omitted, the module queries the API and uses the newest (highest ID) active contract.
+      - Look up your contract IDs at U(https://my.linbit.com/contracts).
     type: str
     required: false
   cluster_id:
     description:
       - LINBIT cluster ID.
-      - If omitted, the module checks whether the node is already registered (reuses that cluster),
-        falls back to the most recent cluster on the contract, or creates a new cluster.
+      - Look up your cluster IDs, and which clusters have a DRBD Proxy license, at
+        U(https://my.linbit.com/contracts).
+      - If omitted, the module uses the cluster the node is already registered in, then the most
+        recent cluster on the contract, then a new cluster when none exists.
+      - The portal associates each node with its cluster by the node's hostname and MAC addresses.
+        Setting this option, even with O(force), does not move a node the portal has already
+        registered.
+      - To move a node, remove it from its cluster at U(https://my.linbit.com/contracts), then
+        register it again with O(force).
     type: str
     required: false
   force:
@@ -57,8 +65,8 @@ notes:
     Ethernet interfaces only (excluding virtual, bond, and loopback interfaces).
   - When O(contract_id) is omitted, the module selects the newest active contract
     on the account (highest numeric ID).
-  - When O(cluster_id) is omitted, the module checks for an existing registration,
-    falls back to the most recent cluster on the contract, or creates a new cluster.
+  - When O(cluster_id) is omitted, the module uses the cluster the node is already registered in,
+    then the most recent cluster on the contract, then a new cluster when none exists.
   - Consider storing O(username) and O(password) in an Ansible Vault encrypted file
     rather than in plain text variables.
     See L(Ansible Vault,https://docs.ansible.com/ansible/latest/vault_guide/index.html).

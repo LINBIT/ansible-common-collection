@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+---
+minor_changes:
+  - >-
+    customer_repo - the role now fetches the DRBD Proxy license of each node's cluster after
+    registration, as C(linbit-manage-node.py) does, and saves it when the cluster has one. A cluster ID
+    is no longer needed for the fetch. Set O(customer_repo_install_proxy_license) to C(false) to
+    skip it. The interactive DRBD Proxy license prompt is gone.
+  - >-
+    customer_repo - when the role prompts for the portal username or password, it also prompts for
+    the contract ID and cluster ID if they are not set. Both are optional, and an empty answer keeps
+    the automatic choice.
+bugfixes:
+  - >-
+    customer_repo - a node moved to another cluster now gets the DRBD Proxy license of its new
+    cluster. Before, the node kept the license of its old cluster, because the role skipped the
+    fetch whenever a license file existed. A forced registration with
+    O(customer_repo_force_register) now fetches the license again.
+  - >-
+    linbit_proxy_license - a node whose cluster has no DRBD Proxy license no longer fails the task.
+    No license is saved.
