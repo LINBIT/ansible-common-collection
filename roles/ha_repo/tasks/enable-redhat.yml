@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Enable the High Availability repository (DNF)
+  ansible.builtin.command:
+    cmd: "dnf config-manager --set-enabled {{ _ha_repo_el_rebuild_repo }}"
+  when: ansible_facts['distribution'] | lower in ['almalinux', 'rocky']
+  changed_when: false
+
+- name: Enable the addons repository (DNF)
+  ansible.builtin.command:
+    cmd: "dnf config-manager --set-enabled ol{{ ansible_facts['distribution_major_version'] }}_addons"
+  when: ansible_facts['distribution'] | lower == 'oraclelinux'
+  changed_when: false
+
+- name: Enable the High Availability Add-On repository
+  when: ansible_facts['distribution'] | lower == 'redhat'
+  block:
+    - name: Enable the High Availability Add-On repository (subscription-manager)
+      ansible.builtin.command:
+        cmd: "subscription-manager repos --enable={{ _ha_repo_rhel_repo }}"
+      changed_when: false
+
+  rescue:
+    - name: Fail when the High Availability Add-On repository cannot be enabled
+      ansible.builtin.fail:
+        msg: >-
+          Could not enable the Red Hat Enterprise Linux High Availability Add-On repository
+          {{ _ha_repo_rhel_repo }}. Register the system with a subscription that includes the
+          High Availability Add-On, or configure a LINBIT Pacemaker repository, then rerun.

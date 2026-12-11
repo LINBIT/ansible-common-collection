@@ -6,7 +6,7 @@ The `linbit.common` Ansible collection providing shared utilities for the [LINBI
 - [`linbit.drbd_reactor`](https://github.com/LINBIT/ansible-drbd_reactor-collection)
 - [`linbit.linstor`](https://github.com/LINBIT/ansible-linstor-collection)
 
-Includes LINBIT customer portal registration, public package repository setup for Ubuntu LTS and Proxmox VE, [DRBD®](https://linbit.com/drbd/) Proxy license retrieval, and filter plugins that detect the running kernel.
+Includes LINBIT customer portal registration, public package repository setup for Ubuntu LTS and Proxmox VE, non-LINBIT High Availability repository setup, [DRBD®](https://linbit.com/drbd/) Proxy license retrieval, and filter plugins that detect the running kernel.
 
 ## Requirements
 
@@ -49,6 +49,7 @@ See [using Ansible collections](https://docs.ansible.com/ansible/latest/collecti
 | [`public_repo`](roles/public_repo/README.md) | Configure the LINBIT public APT repository for Ubuntu (PPA) and Proxmox VE |
 | [`zfs_install`](roles/zfs_install/README.md) | Install OpenZFS packages and load the `zfs` kernel module across distributions |
 | [`vdo_install`](roles/vdo_install/README.md) | Install the VDO userspace tools and load the VDO kernel module |
+| [`ha_repo`](roles/ha_repo/README.md) | Enable the distribution High Availability repository unless a LINBIT `pacemaker-*` repository is enabled |
 
 ## Modules
 

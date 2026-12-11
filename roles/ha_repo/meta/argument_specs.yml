@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+---
+argument_specs:
+  main:
+    short_description: Enable the distribution High Availability repository
+    description:
+      - Enable the distribution repository that provides the High Availability packages, such as
+        Pacemaker, Corosync, booth and C(resource-agents), unless a LINBIT C(pacemaker-*)
+        repository is already enabled.
+      - On AlmaLinux and Rocky Linux, the role enables C(ha) on Enterprise Linux 8 and
+        C(highavailability) on Enterprise Linux 9 and newer.
+      - On Oracle Linux, the role enables C(ol<version>_addons).
+      - On Red Hat Enterprise Linux, the role enables the High Availability Add-On repository with
+        C(subscription-manager). It fails with an error message when the subscription does not
+        include the add-on.
+      - On SUSE Linux Enterprise Server (SLES), the role activates the High Availability extension
+        with C(SUSEConnect). It fails with an error message when the extension cannot be activated.
+      - On Debian, Ubuntu and openSUSE Leap, the packages are in the default repositories, and the
+        role makes no changes.
+    options:
+      ha_repo_sle_ha_regcode:
+        type: str
+        default: ""
+        description:
+          - Registration code for the SUSE Linux Enterprise High Availability extension.
+          - The role uses it only on SLES, when no LINBIT C(pacemaker-*) repository is enabled.
+          - An empty value relies on an existing subscription of the system.

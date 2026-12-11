@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+---
+_ha_repo_linbit_pacemaker: >-
+  {{ (_ha_repo_dnf_repolist.stdout | default('')) is search('pacemaker-')
+     or (_ha_repo_zypper_repos.stdout | default('')) is search('pacemaker-') }}
+_ha_repo_el_rebuild_repo: "{{ 'ha' if ansible_facts['distribution_major_version'] | int <= 8 else 'highavailability' }}"
+_ha_repo_rhel_repo: >-
+  rhel-{{ ansible_facts['distribution_major_version'] }}-for-{{ ansible_facts['architecture'] }}-highavailability-rpms

@@ -3,6 +3,7 @@
 `linbit.common` holds the roles, modules and filter plugins the other LINBIT collections share.
 Its roles set up the LINBIT package repositories, through the LINBIT portal or the public repositories.
 Optional roles install OpenZFS and VDO for storage pools that use them, and `customer_repo` can also fetch a DRBD Proxy license.
+`ha_repo` enables the distribution High Availability repository for the roles that install Pacemaker packages or `resource-agents`.
 
 ## Roles
 
@@ -42,6 +43,7 @@ On plain Debian it warns and still configures the Proxmox VE repository, which a
 - **Handlers**: set `listen: snake_case_name` and notify that key. The handler `name:` is prose.
 - **Tags**: a single tag stays inline (`tags: linstor`). Multiple tags use a YAML list.
 - **Network retry**: package installs, including RPMs from a URL, use `register: <name>`, `until: <name> is succeeded` and `retries: 3`. Fetches (`get_url`, `uri`, `apt: deb: <URL>`, modules that call LINBIT, Galaxy or GitHub) use the same three keys and add `delay: 10`. `retries` and `delay` do nothing without `until`.
+- **High Availability repository**: the logic that enables the distribution High Availability repository lives only in `linbit.common.ha_repo`. `linbit.drbd_reactor.resource_agents_distro` includes it before it installs `resource-agents`.
 - **ZFS and VDO**: install logic lives only in `linbit.common.zfs_install` and `linbit.common.vdo_install`. Roles that need them include them behind their own toggle (`satellite_install_zfs`, `satellite_install_vdo` in `linbit.linstor.satellite_install`).
 - **Changelog**: each user-visible change gets an [antsibull-changelog](https://github.com/ansible-community/antsibull-changelog) fragment in `changelogs/fragments/`. Commits are merged without squashing, so each commit stands alone and carries its own fragment.
 

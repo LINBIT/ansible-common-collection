@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Gather OS facts for OS-specific vars
+  ansible.builtin.setup:
+    gather_subset:
+      - "!all"
+      - min
+  when: ansible_facts['os_family'] is not defined
+
+- name: Check for an enabled LINBIT Pacemaker repository (DNF)
+  ansible.builtin.command:
+    cmd: dnf repolist --enabled
+  when: ansible_facts['os_family'] | lower == 'redhat'
+  register: _ha_repo_dnf_repolist
+  changed_when: false
+  check_mode: false
+
+# zypper exits non-zero when no repository is defined
+- name: Check for an enabled LINBIT Pacemaker repository (Zypper)
+  ansible.builtin.command:
+    cmd: zypper --non-interactive --no-refresh repos --show-enabled-only
+  when: ansible_facts['os_family'] | lower == 'suse'
+  register: _ha_repo_zypper_repos
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Enable the distribution High Availability repository
+  ansible.builtin.include_tasks: "enable-{{ ansible_facts['os_family'] | lower }}.yml"
+  when:
+    - ansible_facts['os_family'] | lower in ['redhat', 'suse']
+    - not (_ha_repo_linbit_pacemaker | bool)

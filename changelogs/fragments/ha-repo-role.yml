@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+---
+minor_changes:
+  - >-
+    New ``ha_repo`` role - enables the distribution repository that provides the High Availability
+    packages, such as Pacemaker, booth and ``resource-agents``, unless a LINBIT ``pacemaker-*``
+    repository is enabled. It covers AlmaLinux, Rocky Linux, Oracle Linux, Red Hat Enterprise Linux
+    and SLES, and fails with an error message when Red Hat Enterprise Linux or SLES cannot enable
+    the repository.
