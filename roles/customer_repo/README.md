@@ -25,6 +25,7 @@ If `linbit_username` or `linbit_password` is undefined or empty, the role prompt
 It then also prompts for `linbit_contract_id` and `linbit_cluster_id` when they are not set, and an empty answer keeps the automatic choice.
 Prompts run once regardless of how many hosts are in the play.
 The password prompt is suppressed from Ansible output (`no_log: true`).
+Without a terminal, as in CI or an agent's run, the prompts get no input, and the role stops before registering when the username or password is still empty.
 
 ### Clusters and DRBD Proxy licenses
 

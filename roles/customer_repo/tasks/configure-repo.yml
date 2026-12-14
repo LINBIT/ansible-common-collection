@@ -62,6 +62,17 @@
     - _linbit_cluster_id_prompt.user_input | length > 0
     - linbit_cluster_id is not defined or linbit_cluster_id | string | length == 0
 
+- name: Assert that the LINBIT portal credentials are set
+  ansible.builtin.assert:
+    that:
+      - linbit_username | default('') | length > 0
+      - linbit_password | default('') | length > 0
+    fail_msg: >-
+      linbit_username and linbit_password are empty. Set them in the inventory or a vars file,
+      pass them with -e, or run the playbook from a terminal to answer the prompts.
+    quiet: true
+  run_once: true  # noqa: run-once[task]
+
 - name: Build LINBIT distribution string  # noqa: jinja[invalid]
   ansible.builtin.set_fact:
     _linbit_distribution: >-

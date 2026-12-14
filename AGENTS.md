@@ -12,6 +12,7 @@ Optional roles install OpenZFS and VDO for storage pools that use them, and `cus
 Registers the node with the `linbit_register_node` module.
 With `customer_repo_install_proxy_license: true`, it writes the license from `drbd_proxy_license` if set.
 Otherwise, it fetches the license with `linbit_proxy_license`, which needs `linbit_cluster_id`.
+Set `linbit_username` and `linbit_password` before an unattended run: without a terminal its prompts get no input, and the role stops when either is empty.
 
 ### `public_repo`
 
