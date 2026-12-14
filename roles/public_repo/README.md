@@ -3,6 +3,11 @@
 Configure the LINBIT public package repository for Ubuntu and Proxmox VE.
 
 On **Ubuntu** nodes, the role adds the [LINBIT drbd9-stack Launchpad PPA](https://launchpad.net/~linbit/+archive/ubuntu/linbit-drbd9-stack).
+
+> [!WARNING]
+> The PPA only offers the newest build of each package, which sometimes contains a beta or release candidate version.
+> Unlike the LINBIT customer repositories, it cannot install an older version, so pinning a package version, for example with `linstor_install_version`, does not work with the PPA.
+
 On **Proxmox VE** nodes, it installs `linbit-keyring` and adds the LINBIT public APT repo.
 
 > **Note:** Plain Debian (without Proxmox VE) is not supported.
