@@ -90,7 +90,8 @@
         sles{{ ansible_facts['distribution_major_version'] }}-sp{{ ansible_facts['distribution_version'].split('.')[1] | default('0') }}
       {%- endif -%}
 
-- name: Register node with LINBIT portal
+# On a contract without a cluster, parallel registrations would each create one
+- name: Register the first node with LINBIT portal
   linbit.common.linbit_register_node:
     username: "{{ linbit_username }}"
     password: "{{ linbit_password }}"
@@ -98,8 +99,26 @@
     cluster_id: "{{ linbit_cluster_id | default(omit) }}"
     distribution: "{{ _linbit_distribution }}"
     force: "{{ customer_repo_force_register | bool }}"
-  register: _linbit_registration
-  until: _linbit_registration is succeeded
+  when: inventory_hostname == ansible_play_batch[0]
+  register: _customer_repo_first_registration
+  until: _customer_repo_first_registration is succeeded
+  retries: 3
+  delay: 10
+
+- name: Register the other nodes with LINBIT portal
+  linbit.common.linbit_register_node:
+    username: "{{ linbit_username }}"
+    password: "{{ linbit_password }}"
+    contract_id: "{{ linbit_contract_id | default(omit) }}"
+    cluster_id: "{{ _customer_repo_cluster_id }}"
+    distribution: "{{ _linbit_distribution }}"
+    force: "{{ customer_repo_force_register | bool }}"
+  vars:
+    _customer_repo_cluster_id: >-
+      {{ linbit_cluster_id | default(hostvars[ansible_play_batch[0]]._customer_repo_first_registration.cluster_id | default(''), true) }}
+  when: inventory_hostname != ansible_play_batch[0]
+  register: _customer_repo_other_registration
+  until: _customer_repo_other_registration is succeeded
   retries: 3
   delay: 10
 

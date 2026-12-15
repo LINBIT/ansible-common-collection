@@ -30,6 +30,7 @@ Without a terminal, as in CI or an agent's run, the prompts get no input, and th
 ### Clusters and DRBD Proxy licenses
 
 Without `linbit_cluster_id`, a node joins the cluster the portal already has it in, or else the most recent cluster on the contract, or a new cluster when none exists.
+The role registers the first host of the play on its own, then the others in parallel into the cluster that host got, so on a contract without a cluster they all join the one new cluster.
 The portal associates each node with its cluster by the node's hostname and MAC addresses.
 Setting `linbit_cluster_id`, even with `customer_repo_force_register: true`, does not move a node the portal has already registered.
 To move a node, remove it from its cluster at [my.linbit.com](https://my.linbit.com/contracts), then run the role again with `customer_repo_force_register: true`.

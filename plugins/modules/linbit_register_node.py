@@ -60,7 +60,8 @@ notes:
   - Fully idempotent. Saves registration data to C(/var/lib/drbd-support/registration.json)
     and skips the API call on subsequent runs when MAC addresses match.
   - Supports C(check_mode). In check mode, the module authenticates and resolves
-    contract and cluster IDs but does not register the node.
+    contract and cluster IDs but does not register the node or create a cluster, and
+    returns an empty RV(cluster_id) when it would create one.
   - MAC addresses are gathered from C(/sys/class/net/) and filtered to permanent
     Ethernet interfaces only (excluding virtual, bond, and loopback interfaces).
   - When O(contract_id) is omitted, the module selects the newest active contract
@@ -363,6 +364,9 @@ def resolve_cluster(module, api_url, token, contract_id, cluster_id,
     clusters = api_get_clusters(module, api_url, token, contract_id)
     if clusters:
         return str(clusters[-1]['id'])
+
+    if module.check_mode:
+        return ''
 
     new_cluster = api_create_cluster(module, api_url, token, contract_id)
     return str(new_cluster['id'])

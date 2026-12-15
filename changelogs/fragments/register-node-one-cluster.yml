@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+---
+bugfixes:
+  - >-
+    customer_repo - without ``linbit_cluster_id``, the role registers the first host on its own and
+    the others into its cluster, so hosts on a contract without a cluster join one new cluster
+    instead of each creating its own.
+  - >-
+    linbit_register_node - check mode no longer creates a cluster on a contract that has none, and
+    returns an empty ``cluster_id`` instead.
