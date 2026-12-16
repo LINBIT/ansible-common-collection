@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+---
+minor_changes:
+  - >-
+    linbit_proxy_license - the module records the portal's answer in ``registration.json``, with a
+    license or without one, and skips the call while that record stands, instead of only while the
+    license file exists. A failed fetch leaves the record as it was, so a node without one fetches
+    again on the next call, and a new registration clears the record. The first call on a node
+    registered before this change asks the portal once, so the portal must be reachable then, and
+    it replaces a license file placed by hand when the cluster has a license. To keep a license of
+    your own, set ``drbd_proxy_license`` for the ``customer_repo`` role.
+bugfixes:
+  - >-
+    linbit_proxy_license - a node that gained a network interface after registration, such as a
+    bridge, no longer fails with ``no valid nodehash``. The module sends the MAC addresses saved in
+    ``registration.json``, the list the portal registered, instead of the node's current ones.
+  - >-
+    linbit_register_node - a saved ``registration.json`` that is not a JSON object, or whose
+    ``mac_addresses`` is ``null``, no longer fails the module with a Python error. The module
+    registers again, as it does for a file without a ``repos`` key, such as one written by
+    ``linbit-manage-node.py``, and saves the file in its own format.
+  - >-
+    linbit_register_node - the module fails when it cannot save ``registration.json`` after
+    registering, instead of warning. Before, the license fetch that followed read an old file or
+    none.

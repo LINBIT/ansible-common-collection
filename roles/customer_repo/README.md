@@ -37,6 +37,8 @@ To move a node, remove it from its cluster at [my.linbit.com](https://my.linbit.
 
 DRBD Proxy licenses are associated with clusters, not individual nodes.
 The role fetches the DRBD Proxy license of each node's cluster after registration, as `linbit-manage-node.py` does.
+It asks the portal once per registration: a rerun asks again only after the node registers again, when the last fetch failed, or when the saved license file is missing.
+To fetch a new or renewed license, run the role with `customer_repo_force_register: true`.
 If the cluster has no DRBD Proxy license, the role saves no DRBD Proxy license.
 Set `customer_repo_install_proxy_license: false` to skip the fetch.
 

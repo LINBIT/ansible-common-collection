@@ -59,6 +59,10 @@ options:
 notes:
   - Fully idempotent. Saves registration data to C(/var/lib/drbd-support/registration.json)
     and skips the API call on subsequent runs when MAC addresses match.
+  - Registers again when the saved file has no node hash, no C(repos) key, or MAC addresses
+    that are not a list, as in a file written by C(linbit-manage-node.py), and rewrites it in
+    its own format.
+  - Fails when it cannot save the registration data, after registering the node.
   - Supports C(check_mode). In check mode, the module authenticates and resolves
     contract and cluster IDs but does not register the node or create a cluster, and
     returns an empty RV(cluster_id) when it would create one.
@@ -139,6 +143,7 @@ repo_config:
 import json
 import os
 import socket
+import tempfile
 
 from ansible.module_utils.basic import AnsibleModule
 from ansible.module_utils.urls import open_url
@@ -196,19 +201,26 @@ def load_registration():
     """Load saved registration data from disk."""
     try:
         with open(REGISTRATION_FILE) as f:
-            return json.load(f)
+            data = json.load(f)
     except (IOError, OSError, ValueError):
         return None
+    return data if isinstance(data, dict) else None
 
 
-def save_registration(data):
-    """Save registration data to disk."""
+def save_registration(module, data):
+    """Save registration data to disk, replacing the file only once the new one is complete."""
     if not os.path.isdir(REGISTRATION_DIR):
         os.makedirs(REGISTRATION_DIR, 0o755)
 
-    with open(REGISTRATION_FILE, 'w') as f:
-        json.dump(data, f, indent=2, sort_keys=True)
-    os.chmod(REGISTRATION_FILE, 0o600)
+    fd, tmp = tempfile.mkstemp(dir=REGISTRATION_DIR, prefix='.registration.')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            json.dump(data, f, indent=2, sort_keys=True)
+        module.atomic_move(tmp, REGISTRATION_FILE)
+        os.chmod(REGISTRATION_FILE, 0o600)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
 
 
 def api_request(module, url, method='POST', data=None, token=None):
@@ -399,8 +411,11 @@ def main():
 
     # Step 2: Check saved registration for idempotency
     if not force:
-        saved = load_registration()
-        if saved and sorted(saved.get('mac_addresses', [])) == sorted(mac_addresses):
+        saved = load_registration() or {}
+        saved_macs = saved.get('mac_addresses')
+        # A file from linbit-manage-node.py holds no repos and joins the MACs into one string
+        if (saved.get('nodehash') and 'repos' in saved and isinstance(saved_macs, list)
+                and sorted(saved_macs) == sorted(mac_addresses)):
             module.exit_json(
                 changed=False,
                 already_registered=True,
@@ -462,9 +477,13 @@ def main():
     }
 
     try:
-        save_registration(registration_data)
-    except (IOError, OSError) as e:
-        module.warn("Failed to save registration data: %s" % str(e))
+        save_registration(module, registration_data)
+    except Exception as e:
+        module.fail_json(
+            msg="Registered the node, but failed to save %s: %s" % (REGISTRATION_FILE, str(e)),
+            nodehash=nodehash,
+            cluster_id=result_cluster_id,
+        )
 
     module.exit_json(
         changed=True,

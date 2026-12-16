@@ -4,8 +4,11 @@ minor_changes:
   - >-
     customer_repo - the role now fetches the DRBD Proxy license of each node's cluster after
     registration, as C(linbit-manage-node.py) does, and saves it when the cluster has one. A cluster ID
-    is no longer needed for the fetch. Set O(customer_repo_install_proxy_license) to C(false) to
-    skip it. The interactive DRBD Proxy license prompt is gone.
+    is no longer needed for the fetch. The role asks the portal once per registration: a rerun asks
+    again only after the node registers again, when the last fetch failed, or when the saved license
+    file is missing. To fetch a new or renewed license, run the role with
+    O(customer_repo_force_register). Set O(customer_repo_install_proxy_license) to C(false) to
+    skip the fetch. The interactive DRBD Proxy license prompt is gone.
   - >-
     customer_repo - when the role prompts for the portal username or password, it also prompts for
     the contract ID and cluster ID if they are not set. Both are optional, and an empty answer keeps
@@ -13,8 +16,8 @@ minor_changes:
 bugfixes:
   - >-
     customer_repo - a node moved to another cluster now gets the DRBD Proxy license of its new
-    cluster. Before, the node kept the license of its old cluster, because the role skipped the
-    fetch whenever a license file existed. A forced registration with
+    cluster, when the new cluster has one. Before, the node kept the license of its old cluster,
+    because the role skipped the fetch whenever a license file existed. A forced registration with
     O(customer_repo_force_register) now fetches the license again.
   - >-
     linbit_proxy_license - a node whose cluster has no DRBD Proxy license no longer fails the task.

@@ -11,7 +11,7 @@ Optional roles install OpenZFS and VDO for storage pools that use them, and `cus
 
 Registers the node with the `linbit_register_node` module.
 With `customer_repo_install_proxy_license: true`, it writes the license from `drbd_proxy_license` if set.
-Otherwise, it fetches the license with `linbit_proxy_license`, which needs `linbit_cluster_id`.
+Otherwise, it fetches the license with `linbit_proxy_license`, once per registration.
 Set `linbit_username` and `linbit_password` before an unattended run: without a terminal its prompts get no input, and the role stops when either is empty.
 
 ### `public_repo`
@@ -31,8 +31,9 @@ On plain Debian it warns and still configures the Proxmox VE repository, which a
 
 - Both modules use only the Python standard library and `ansible.module_utils`.
 - `linbit_register_node` caches the registration in `/var/lib/drbd-support/registration.json` for idempotency. `linbit_proxy_license` reads the node identity from that file and fails if the node is not registered.
-- `linbit_proxy_license` sends the node's Ethernet MAC addresses to `https://api.linbit.com/v1/license-from-nodehash`.
-- A DRBD Proxy license belongs to a cluster ID, not a contract. When the API returns `no valid nodehash`, the cluster in `linbit_cluster_id` has no license seat: attach one at `https://my.linbit.com/`.
+- `linbit_proxy_license` sends the node hash and the MAC addresses saved in `registration.json` to `https://api.linbit.com/v1/license-from-nodehash`, and records the answer in that file.
+- The API accepts a node hash only with the exact MAC list it was registered with, and answers `no valid nodehash` (code 1101) to any other list.
+- A DRBD Proxy license belongs to a cluster ID, not a contract. When the cluster has none, the API answers `no license found` (code 1102), which the module treats as success.
 
 ## Conventions
 

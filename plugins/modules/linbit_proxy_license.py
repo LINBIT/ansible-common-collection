@@ -9,14 +9,21 @@ version_added: "0.9.7"
 description:
   - Fetches the DRBD Proxy license file from the LINBIT customer portal
     for a node already registered with M(linbit.common.linbit_register_node).
-  - Reads node identity (nodehash, cluster_id, contract_id, hostname) from
+  - Reads node identity (nodehash, cluster_id, contract_id, hostname, MAC addresses) from
     C(/var/lib/drbd-support/registration.json) written by registration.
+  - Sends the MAC addresses saved at registration, because the portal accepts only the list the
+    node registered with. Interfaces added later, such as bridges, do not change it. The module
+    reads the MAC addresses from the network interfaces only when the file has none.
   - DRBD Proxy licenses are associated with clusters, not individual nodes. The module fetches
     the license of the cluster the node is registered in.
   - If the cluster has no DRBD Proxy license, the module saves no DRBD Proxy license.
   - Writes the decoded license to the configured destination path.
-  - Idempotent - skips the API call when the destination license file
-    already exists, unless O(force) is true.
+  - After the portal answers, with a license or without one, the module records the result in
+    C(registration.json) and skips the API call while that record stands, unless O(force) is
+    true. A failed fetch leaves the record as it was, so a node without one fetches again on the
+    next run.
+  - M(linbit.common.linbit_register_node) rewrites C(registration.json) at every registration,
+    which clears the record, so a node that registers again gets its license fetched again.
 options:
   dest:
     description:
@@ -31,12 +38,14 @@ options:
     default: https://api.linbit.com
     required: false
   force:
-    description: Fetch the license again even when O(dest) already exists.
+    description:
+      - Fetch the license again even when the portal already answered for this registration.
     type: bool
     default: false
     required: false
 notes:
-  - Fully idempotent. Skips the API call if the license file already exists unless O(force) is true.
+  - Fully idempotent. Skips the API call once the portal answered for this registration, and
+    fetches again when the saved license file is missing, unless O(force) is true.
   - Supports C(check_mode).
 seealso:
   - module: linbit.common.linbit_register_node
@@ -55,7 +64,7 @@ EXAMPLES = r'''
 
 RETURN = r'''
 license_path:
-  description: Path the license file was written to.
+  description: Path of the DRBD Proxy license file.
   type: str
   returned: always
 '''
@@ -63,6 +72,7 @@ license_path:
 import base64
 import json
 import os
+import tempfile
 
 from ansible.module_utils.basic import AnsibleModule
 from ansible.module_utils.urls import open_url
@@ -71,6 +81,7 @@ from urllib.error import HTTPError, URLError
 
 
 REGISTRATION_FILE = '/var/lib/drbd-support/registration.json'
+FETCHED_KEY = 'proxy_license_saved'
 NO_LICENSE_ERROR_CODE = 1102
 EXCLUDE_PREFIXES = ('vir', 'vnet', 'bond')
 
@@ -116,6 +127,28 @@ def get_mac_addresses():
     return macs
 
 
+def record_fetch(module, reg, license_saved):
+    """Record in the registration file that the portal answered, and return whether it changed."""
+    if reg.get(FETCHED_KEY) is license_saved:
+        return False
+
+    reg[FETCHED_KEY] = license_saved
+    tmp = None
+    try:
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(REGISTRATION_FILE), prefix='.registration.')
+        with os.fdopen(fd, 'w') as f:
+            json.dump(reg, f, indent=2, sort_keys=True)
+        module.atomic_move(tmp, REGISTRATION_FILE)
+        os.chmod(REGISTRATION_FILE, 0o600)
+    except Exception as e:
+        module.fail_json(
+            msg='Failed to record the portal answer in %s: %s' % (REGISTRATION_FILE, str(e)))
+    finally:
+        if tmp and os.path.exists(tmp):
+            os.unlink(tmp)
+    return True
+
+
 def main():
     module = AnsibleModule(
         argument_spec=dict(
@@ -129,13 +162,6 @@ def main():
     dest = module.params['dest']
     api_url = module.params['api_url'].rstrip('/')
     force = module.params['force']
-
-    if not force and os.path.exists(dest):
-        module.exit_json(
-            changed=False,
-            license_path=dest,
-            msg='License file already exists at %s' % dest,
-        )
 
     try:
         with open(REGISTRATION_FILE) as f:
@@ -152,12 +178,28 @@ def main():
             msg='Registration data not found at %s - run linbit_register_node first' % REGISTRATION_FILE)
     except ValueError as e:
         module.fail_json(msg='Failed to parse %s: %s' % (REGISTRATION_FILE, str(e)))
+    if not isinstance(reg, dict):
+        module.fail_json(msg='%s does not hold a JSON object' % REGISTRATION_FILE)
 
     nodehash = reg.get('nodehash')
     if not nodehash:
         module.fail_json(msg='nodehash missing from %s' % REGISTRATION_FILE)
 
-    macs = get_mac_addresses()
+    record = reg.get(FETCHED_KEY)
+    already_answered = record is False or (record is True and os.path.exists(dest))
+    if not force and already_answered:
+        module.exit_json(
+            changed=False,
+            license_path=dest,
+            msg='The portal already answered for this registration',
+        )
+
+    # The portal accepts only the exact MAC list the node registered with
+    macs = reg.get('mac_addresses')
+    if isinstance(macs, str):
+        macs = [mac.strip() for mac in macs.split(',') if mac.strip()]
+    if not macs:
+        macs = get_mac_addresses()
     if not macs:
         module.fail_json(msg='No permanent Ethernet MAC addresses found')
 
@@ -212,7 +254,7 @@ def main():
         error = result['error']
         if isinstance(error, dict) and error.get('code') == NO_LICENSE_ERROR_CODE:
             module.exit_json(
-                changed=False,
+                changed=record_fetch(module, reg, False),
                 license_path=dest,
                 msg='The cluster of this node has no DRBD Proxy license',
             )
@@ -231,20 +273,32 @@ def main():
         module.fail_json(msg='Failed to base64-decode license content: %s' % str(e))
 
     try:
-        parent = os.path.dirname(dest)
-        if parent and not os.path.isdir(parent):
-            os.makedirs(parent, 0o755)
+        with open(dest, 'rb') as f:
+            written = f.read() != license_bytes
+    except (IOError, OSError):
+        written = True
 
-        with open(dest, 'wb') as f:
-            f.write(license_bytes)
+    if written:
+        try:
+            parent = os.path.dirname(dest)
+            if parent and not os.path.isdir(parent):
+                os.makedirs(parent, 0o755)
+
+            fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, 'wb') as f:
+                f.write(license_bytes)
+        except (IOError, OSError) as e:
+            module.fail_json(msg='Failed to write license to %s: %s' % (dest, str(e)))
+
+    mode_fixed = os.stat(dest).st_mode & 0o777 != 0o600
+    if mode_fixed:
         os.chmod(dest, 0o600)
-    except (IOError, OSError) as e:
-        module.fail_json(msg='Failed to write license to %s: %s' % (dest, str(e)))
 
+    recorded = record_fetch(module, reg, True)
     module.exit_json(
-        changed=True,
+        changed=written or mode_fixed or recorded,
         license_path=dest,
-        msg='License written to %s' % dest,
+        msg='License written to %s' % dest if written else 'License at %s is current' % dest,
     )
 
 
