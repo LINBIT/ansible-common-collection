@@ -26,6 +26,7 @@
     suites: "proxmox-{{ ansible_facts['distribution_major_version'] | int - 4 }}"
     components: [drbd-9]
     signed_by: "{{ public_repo_gpg_path }}"
+  register: _public_repo_sources
   notify: refresh_apt_cache
 
 - name: Flush handlers

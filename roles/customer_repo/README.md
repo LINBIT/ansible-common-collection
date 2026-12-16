@@ -69,6 +69,12 @@ Setting `customer_repo_staging: true` writes a second repo file (`linbit-staging
 That pattern list is authoritative for the staging file: `customer_repo_default_excludes` and `customer_repo_user_excludes` do not apply to it, so a repo excluded in production can still be pulled from staging by adding it here.
 Staging metadata is not signed consistently, so RPM staging sections are suffixed with `-staging` and set `repo_gpgcheck=0`, and APT staging sets `Trusted: yes`.
 
+## Facts
+
+| Fact | Values | Description |
+|---|---|---|
+| `linbit_repo_simulated` | `true`, `false` | `true` in check mode on a host without the LINBIT repository file, so the package manager cannot find LINBIT packages yet. `false` otherwise, including in check mode on a host that already has the repository. Plays that install LINBIT packages can skip them on `true` |
+
 ## Dependencies
 
 None.

@@ -30,6 +30,7 @@
     suites: "{{ ansible_facts['distribution_release'] }}"
     components: [main]
     signed_by: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{{ _launchpad_response.json.signing_key_fingerprint }}"
+  register: _public_repo_sources
   notify: refresh_apt_cache
 
 - name: Flush handlers

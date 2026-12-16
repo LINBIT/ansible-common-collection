@@ -49,3 +49,7 @@
   when:
     - ansible_facts['distribution'] | lower == 'ubuntu'
     - not _public_repo_check.stat.exists
+
+- name: Record whether check mode only simulated the LINBIT repository
+  ansible.builtin.set_fact:
+    linbit_repo_simulated: "{{ ansible_check_mode and (_public_repo_sources | default({}) is changed) }}"

@@ -18,7 +18,6 @@
 - name: Check if LINBIT repository is already configured
   ansible.builtin.stat:
     path: "{{ _customer_repo_file }}"
-  when: not customer_repo_force_register
   register: _customer_repo_file_cache
 
 - name: Configure LINBIT customer repository
@@ -27,6 +26,10 @@
     customer_repo_force_register | bool or
     not _customer_repo_registration_cache.stat.exists or
     not _customer_repo_file_cache.stat.exists
+
+- name: Record whether check mode only simulated the LINBIT repository
+  ansible.builtin.set_fact:
+    linbit_repo_simulated: "{{ ansible_check_mode and not _customer_repo_file_cache.stat.exists }}"
 
 - name: Install DRBD Proxy license
   ansible.builtin.include_tasks: install-proxy-license.yml

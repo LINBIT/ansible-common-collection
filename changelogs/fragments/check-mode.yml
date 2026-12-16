@@ -5,6 +5,10 @@ bugfixes:
     customer_repo - check mode on a host that was never registered no longer fails at the GPG key
     import, the APT repository setup, or the DRBD Proxy license fetch.
   - >-
+    customer_repo, public_repo - set the ``linbit_repo_simulated`` fact, which is true when check
+    mode only simulated the LINBIT repository configuration, so later roles can skip the LINBIT
+    package installs that fail without it.
+  - >-
     linbit_proxy_license - check mode no longer fails when the node registration file does not
     exist yet.
   - >-

@@ -28,6 +28,12 @@ See `defaults/main.yml`.
 | `public_repo_proxmox_repo` | `http://packages.linbit.com/public/` | LINBIT public APT repo URL |
 | `public_repo_gpg_path` | `/etc/apt/trusted.gpg.d/linbit-keyring.gpg` | GPG key path |
 
+## Facts
+
+| Fact | Values | Description |
+|---|---|---|
+| `linbit_repo_simulated` | `true`, `false` | `true` when check mode only simulated writing the LINBIT repository configuration in this run, so the package manager cannot find LINBIT packages yet. `false` otherwise, including when the host already has the repository. Plays that install LINBIT packages can skip them on `true` |
+
 ## Dependencies
 
 None.
