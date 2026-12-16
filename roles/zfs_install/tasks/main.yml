@@ -36,13 +36,13 @@
       until: _zfs_install_zfsutils is succeeded
       retries: 3
 
-    - name: Install ZFS packages (UEK kernel)
+    - name: Install ZFS packages (Oracle Linux UEK)
       ansible.builtin.include_tasks: install-uek.yml
       when:
         - ansible_facts['os_family'] | lower == 'redhat'
         - ansible_facts | linbit.common.is_uek
 
-    - name: Install ZFS packages (RedHat)
+    - name: Install ZFS packages (EL)
       ansible.builtin.include_tasks: install-redhat.yml
       when:
         - ansible_facts['os_family'] | lower == 'redhat'

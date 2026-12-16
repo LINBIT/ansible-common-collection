@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+---
+minor_changes:
+  - >-
+    ha_repo, public_repo, vdo_install, zfs_install - task names end in the systems the task
+    runs on: ``(EL)`` for the Enterprise Linux family, ``(Oracle Linux UEK)`` for UEK kernels,
+    and a distribution name such as ``(RHEL)``, ``(SLES)`` or ``(Proxmox VE)`` for a task
+    limited to it, instead of ``(RedHat)``, ``(UEK kernel)``, or a package tool. A
+    ``--start-at-task`` run needs the new names.
+  - >-
+    zfs_install - one task, ``Install EPEL (DNF)``, installs the EPEL release package of
+    each distribution, ``oracle-epel-release-el*`` on Oracle Linux and ``epel-release``
+    elsewhere.

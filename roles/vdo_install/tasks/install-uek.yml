@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # dm-vdo.ko for the running kernel - unversioned resolves to the newest kernel
-- name: Install VDO packages (DNF)
+- name: Install VDO packages (Oracle Linux UEK)
   ansible.builtin.dnf:
     name:
       - vdo

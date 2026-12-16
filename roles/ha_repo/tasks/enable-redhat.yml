@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 ---
-- name: Enable the High Availability repository (DNF)
+- name: Enable the High Availability repository (AlmaLinux, Rocky Linux)
   ansible.builtin.command:
     cmd: "dnf config-manager --set-enabled {{ _ha_repo_el_rebuild_repo }}"
   when: ansible_facts['distribution'] | lower in ['almalinux', 'rocky']
   changed_when: false
 
-- name: Enable the addons repository (DNF)
+- name: Enable the addons repository (Oracle Linux)
   ansible.builtin.command:
     cmd: "dnf config-manager --set-enabled ol{{ ansible_facts['distribution_major_version'] }}_addons"
   when: ansible_facts['distribution'] | lower == 'oraclelinux'
@@ -15,7 +15,7 @@
 - name: Enable the High Availability Add-On repository
   when: ansible_facts['distribution'] | lower == 'redhat'
   block:
-    - name: Enable the High Availability Add-On repository (subscription-manager)
+    - name: Enable the High Availability Add-On repository (RHEL)
       ansible.builtin.command:
         cmd: "subscription-manager repos --enable={{ _ha_repo_rhel_repo }}"
       changed_when: false

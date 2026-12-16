@@ -3,7 +3,7 @@
 - name: Enable the High Availability extension
   when: ansible_facts['distribution'] | lower == 'sles'
   block:
-    - name: Enable the High Availability extension (SUSEConnect)
+    - name: Enable the High Availability extension (SLES)
       ansible.builtin.command:
         cmd: >-
           SUSEConnect -p sle-ha/{{ ansible_facts['distribution_version'] }}/{{ ansible_facts['architecture'] }}
