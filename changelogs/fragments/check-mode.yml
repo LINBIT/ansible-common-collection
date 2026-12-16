@@ -12,4 +12,6 @@ bugfixes:
     lookup now runs in check mode.
   - >-
     zfs_install - check mode now detects whether ZFS is installed and no longer fails loading a
-    kernel module that check mode only simulated.
+    kernel module that check mode only simulated. On an Enterprise Linux or Oracle Linux UEK host
+    without ZFS, it skips the packages from the EPEL and ZFS repositories while their install is
+    only simulated, and on UEK kernels the ZFS DKMS module build too.

@@ -36,6 +36,7 @@
   ansible.builtin.dnf:
     name: zfs
     state: present
+  when: not (ansible_check_mode and (_zfs_install_epel is changed or _zfs_install_zfs_repo is changed))
   register: _zfs_install_zfs_dnf
   until: _zfs_install_zfs_dnf is succeeded
   retries: 3
