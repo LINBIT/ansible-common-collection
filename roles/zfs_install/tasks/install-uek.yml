@@ -77,6 +77,29 @@
       until: _zfs_install_gcc_toolset is succeeded
       retries: 3
 
+    - name: Configure DKMS to build with the GCC toolset of each kernel
+      when: _zfs_install_uek_gcc_mismatch | bool
+      block:
+        - name: Install the DKMS build environment script
+          ansible.builtin.copy:
+            src: dkms-gcc-toolset.sh
+            dest: /etc/dkms/gcc-toolset.sh
+            mode: '0644'
+
+        - name: Create the DKMS framework drop-in directory
+          ansible.builtin.file:
+            path: /etc/dkms/framework.conf.d
+            state: directory
+            mode: '0755'
+
+        - name: Point DKMS at the build environment script
+          ansible.builtin.copy:
+            content: |
+              # Managed by Ansible
+              build_environment="/etc/dkms/gcc-toolset.sh"
+            dest: /etc/dkms/framework.conf.d/gcc-toolset.conf
+            mode: '0644'
+
     - name: Build ZFS DKMS module
       ansible.builtin.shell:
         cmd: >-

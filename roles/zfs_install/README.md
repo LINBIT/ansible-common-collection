@@ -7,7 +7,7 @@ The role selects the installation method per distribution:
 - **Debian**: enables the contrib and backports repositories, installs kernel headers through the `dkms_kernel_headers` filter, and builds `zfs-dkms`.
 - **Ubuntu**: installs `zfsutils-linux` from the main archive. Ubuntu kernels already include the ZFS modules, but the userspace tools do not ship by default.
 - **Red Hat family (stock kernel)**: installs prebuilt `kmod-zfs` packages from the OpenZFS kmod repository.
-- **Oracle Linux (UEK kernel)**: builds `zfs-dkms` with a GCC toolset matching the kernel build compiler.
+- **Oracle Linux (UEK kernel)**: builds `zfs-dkms` with a GCC toolset matching the kernel build compiler, and has DKMS use that toolset for every build through `/etc/dkms/framework.conf.d/gcc-toolset.conf` and the `/etc/dkms/gcc-toolset.sh` build environment, so the rebuild after a kernel update works too. This applies to Oracle Linux 8 and 9, whose UEK uses a newer `gcc` than the system. Oracle Linux 10 builds UEK with its system `gcc`, so the role writes neither file there.
 - **SUSE family**: installs ZFS from the openSUSE filesystems repository and allows unsupported kernel modules.
 
 > **Note:** Proxmox VE ships ZFS out of the box. The role detects an existing installation and skips package work.

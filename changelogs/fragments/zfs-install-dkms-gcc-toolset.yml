@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+---
+bugfixes:
+  - >-
+    zfs_install - on Oracle Linux 8 and 9 with UEK, DKMS now builds ZFS with the kernel's GCC
+    toolset when a kernel update installs a new kernel, through a ``build_environment`` drop-in in
+    ``/etc/dkms/framework.conf.d``. It used the system ``gcc`` before, which fails on the flags of
+    UEK, so the ZFS module was missing after a reboot into the new kernel until the role ran again.
+    Oracle Linux 10 is not affected, because it builds UEK with its system ``gcc``.
