@@ -25,12 +25,11 @@
         - ansible_facts['distribution'] | lower == 'debian'
         - not (ansible_facts | linbit.common.is_pve)
 
-    # update_cache: fresh images ship without package lists
     - name: Install zfsutils-linux (Ubuntu)
       ansible.builtin.apt:
         name: zfsutils-linux
         state: present
-        update_cache: true
+        cache_valid_time: 86400
       when: ansible_facts['distribution'] | lower == 'ubuntu'
       register: _zfs_install_zfsutils
       until: _zfs_install_zfsutils is succeeded

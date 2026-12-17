@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+---
+minor_changes:
+  - >-
+    zfs_install - on Ubuntu, the role refreshes the APT cache before it installs ``zfsutils-linux``
+    only when the cache is older than a day, as DNF does with expired metadata.
+    Before, it refreshed the cache on every run that installed ZFS.
