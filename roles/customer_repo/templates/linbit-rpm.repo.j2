@@ -23,6 +23,9 @@
 name=LINBIT Staging Packages for {{ name }} - $basearch
 {{ config }}
 enabled=1
+{% if ansible_facts['os_family'] | lower == 'suse' %}
+autorefresh=1
+{% endif %}
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-linbit
 gpgcheck=1
 repo_gpgcheck=0
@@ -33,6 +36,9 @@ priority=90
 name=LINBIT Packages for {{ name }} - $basearch
 {{ config }}
 enabled={{ '1' if enabled else '0' }}
+{% if ansible_facts['os_family'] | lower == 'suse' %}
+autorefresh=1
+{% endif %}
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-linbit
 gpgcheck=1
 repo_gpgcheck=1

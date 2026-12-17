@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+---
+bugfixes:
+  - >-
+    customer_repo - the LINBIT repositories on the SUSE family have ``autorefresh`` on, so zypper
+    refreshes their metadata before it installs a package.
+    Before, zypper refreshed them only when the role wrote the repository file, so a later
+    install read package lists that could be months old.
