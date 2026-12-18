@@ -2,6 +2,8 @@
 ---
 minor_changes:
   - >-
-    zfs_install - on Ubuntu, the role refreshes the APT cache before it installs ``zfsutils-linux``
-    only when the cache is older than a day, as DNF does with expired metadata.
-    Before, it refreshed the cache on every run that installed ZFS.
+    public_repo, zfs_install - on the Debian family, the package installs refresh the APT cache
+    first when it is older than a day, as DNF does with expired metadata.
+    Before, the Ubuntu ``zfsutils-linux`` install refreshed the cache on every run, and the
+    ``linbit-keyring`` install on Proxmox VE used whatever package lists the node had, which on a
+    new image can be empty or months old.

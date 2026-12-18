@@ -41,9 +41,10 @@
   retries: 3
 
 - name: Install kernel headers for ZFS DKMS
-  ansible.builtin.package:
+  ansible.builtin.apt:
     name: "{{ ansible_facts | linbit.common.dkms_kernel_headers }}"
     state: present
+    cache_valid_time: 86400
   register: _zfs_install_kernel_headers
   until: _zfs_install_kernel_headers is succeeded
   retries: 3
@@ -54,6 +55,7 @@
       - zfsutils-linux
       - zfs-dkms
     state: present
+    cache_valid_time: 86400
     default_release: "{{ ansible_facts['distribution_release'] }}-backports"
   register: _zfs_install_zfs_apt
   until: _zfs_install_zfs_apt is succeeded

@@ -4,6 +4,7 @@
   ansible.builtin.apt:
     deb: "{{ public_repo_keyring_package_url }}"
     state: present
+    cache_valid_time: 86400
     allow_unauthenticated: true
   register: _public_repo_keyring_install
   until: _public_repo_keyring_install is succeeded
